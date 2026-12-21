@@ -1,0 +1,21 @@
+{{define "sitemap"}}<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<url>
+<loc>https://info.kgwilly.my.id</loc>
+<priority>1.0</priority>
+</url>
+<url>
+<loc>https://info.kgwilly.my.id/blog</loc>
+<priority>0.8</priority>
+</url>
+{{range .Rows}}<url>
+<loc>https://info.kgwilly.my.id/blog/{{.Slug}}</loc>
+{{if .Lastmod}}<lastmod>{{.Lastmod}}</lastmod>{{end}}
+<priority>0.6</priority>
+{{if .Image}}<image:image>
+<image:loc>{{.Image}}</image:loc>
+<image:title>https://info.kgwilly.my.id/blog/{{.Slug}}</image:title>
+</image:image>{{end}}
+</url>
+{{end}}</urlset>
+{{end}}
