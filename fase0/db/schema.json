@@ -1,0 +1,529 @@
+{
+ "database": "sqlite",
+ "file": "database/database.sqlite",
+ "tables": {
+  "migrations": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "migration",
+     "type": "varchar"
+    },
+    {
+     "name": "batch",
+     "type": "integer"
+    }
+   ],
+   "rows": 12
+  },
+  "users": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "name",
+     "type": "varchar"
+    },
+    {
+     "name": "email",
+     "type": "varchar"
+    },
+    {
+     "name": "email_verified_at",
+     "type": "datetime"
+    },
+    {
+     "name": "password",
+     "type": "varchar"
+    },
+    {
+     "name": "remember_token",
+     "type": "varchar"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    },
+    {
+     "name": "is_admin",
+     "type": "tinyint(1)"
+    },
+    {
+     "name": "app_authentication_secret",
+     "type": "text"
+    },
+    {
+     "name": "app_authentication_recovery_codes",
+     "type": "text"
+    }
+   ],
+   "rows": 1
+  },
+  "password_reset_tokens": {
+   "columns": [
+    {
+     "name": "email",
+     "type": "varchar"
+    },
+    {
+     "name": "token",
+     "type": "varchar"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 0
+  },
+  "sessions": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "varchar"
+    },
+    {
+     "name": "user_id",
+     "type": "integer"
+    },
+    {
+     "name": "ip_address",
+     "type": "varchar"
+    },
+    {
+     "name": "user_agent",
+     "type": "text"
+    },
+    {
+     "name": "payload",
+     "type": "text"
+    },
+    {
+     "name": "last_activity",
+     "type": "integer"
+    }
+   ],
+   "rows": 84
+  },
+  "cache": {
+   "columns": [
+    {
+     "name": "key",
+     "type": "varchar"
+    },
+    {
+     "name": "value",
+     "type": "text"
+    },
+    {
+     "name": "expiration",
+     "type": "integer"
+    }
+   ],
+   "rows": 1
+  },
+  "cache_locks": {
+   "columns": [
+    {
+     "name": "key",
+     "type": "varchar"
+    },
+    {
+     "name": "owner",
+     "type": "varchar"
+    },
+    {
+     "name": "expiration",
+     "type": "integer"
+    }
+   ],
+   "rows": 0
+  },
+  "jobs": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "queue",
+     "type": "varchar"
+    },
+    {
+     "name": "payload",
+     "type": "text"
+    },
+    {
+     "name": "attempts",
+     "type": "integer"
+    },
+    {
+     "name": "reserved_at",
+     "type": "integer"
+    },
+    {
+     "name": "available_at",
+     "type": "integer"
+    },
+    {
+     "name": "created_at",
+     "type": "integer"
+    }
+   ],
+   "rows": 0
+  },
+  "job_batches": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "varchar"
+    },
+    {
+     "name": "name",
+     "type": "varchar"
+    },
+    {
+     "name": "total_jobs",
+     "type": "integer"
+    },
+    {
+     "name": "pending_jobs",
+     "type": "integer"
+    },
+    {
+     "name": "failed_jobs",
+     "type": "integer"
+    },
+    {
+     "name": "failed_job_ids",
+     "type": "text"
+    },
+    {
+     "name": "options",
+     "type": "text"
+    },
+    {
+     "name": "cancelled_at",
+     "type": "integer"
+    },
+    {
+     "name": "created_at",
+     "type": "integer"
+    },
+    {
+     "name": "finished_at",
+     "type": "integer"
+    }
+   ],
+   "rows": 0
+  },
+  "failed_jobs": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "uuid",
+     "type": "varchar"
+    },
+    {
+     "name": "connection",
+     "type": "varchar"
+    },
+    {
+     "name": "queue",
+     "type": "varchar"
+    },
+    {
+     "name": "payload",
+     "type": "text"
+    },
+    {
+     "name": "exception",
+     "type": "text"
+    },
+    {
+     "name": "failed_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 0
+  },
+  "portfolios": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "title",
+     "type": "varchar"
+    },
+    {
+     "name": "description",
+     "type": "text"
+    },
+    {
+     "name": "image",
+     "type": "varchar"
+    },
+    {
+     "name": "url",
+     "type": "varchar"
+    },
+    {
+     "name": "category",
+     "type": "varchar"
+    },
+    {
+     "name": "tech_stack",
+     "type": "varchar"
+    },
+    {
+     "name": "is_featured",
+     "type": "tinyint(1)"
+    },
+    {
+     "name": "sort_order",
+     "type": "integer"
+    },
+    {
+     "name": "is_published",
+     "type": "tinyint(1)"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 3
+  },
+  "services": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "icon",
+     "type": "varchar"
+    },
+    {
+     "name": "title",
+     "type": "varchar"
+    },
+    {
+     "name": "description",
+     "type": "text"
+    },
+    {
+     "name": "price",
+     "type": "numeric"
+    },
+    {
+     "name": "price_label",
+     "type": "varchar"
+    },
+    {
+     "name": "is_published",
+     "type": "tinyint(1)"
+    },
+    {
+     "name": "sort_order",
+     "type": "integer"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 4
+  },
+  "testimonials": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "client_name",
+     "type": "varchar"
+    },
+    {
+     "name": "client_title",
+     "type": "varchar"
+    },
+    {
+     "name": "client_company",
+     "type": "varchar"
+    },
+    {
+     "name": "client_avatar",
+     "type": "varchar"
+    },
+    {
+     "name": "content",
+     "type": "text"
+    },
+    {
+     "name": "rating",
+     "type": "integer"
+    },
+    {
+     "name": "is_published",
+     "type": "tinyint(1)"
+    },
+    {
+     "name": "sort_order",
+     "type": "integer"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 3
+  },
+  "blog_posts": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "title",
+     "type": "varchar"
+    },
+    {
+     "name": "slug",
+     "type": "varchar"
+    },
+    {
+     "name": "excerpt",
+     "type": "text"
+    },
+    {
+     "name": "content",
+     "type": "text"
+    },
+    {
+     "name": "featured_image",
+     "type": "varchar"
+    },
+    {
+     "name": "category",
+     "type": "varchar"
+    },
+    {
+     "name": "is_published",
+     "type": "tinyint(1)"
+    },
+    {
+     "name": "published_at",
+     "type": "datetime"
+    },
+    {
+     "name": "views_count",
+     "type": "integer"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    },
+    {
+     "name": "safe_content_html",
+     "type": "TEXT"
+    }
+   ],
+   "rows": 41
+  },
+  "settings": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "group",
+     "type": "varchar"
+    },
+    {
+     "name": "key",
+     "type": "varchar"
+    },
+    {
+     "name": "value",
+     "type": "text"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 9
+  },
+  "activity_log": {
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer"
+    },
+    {
+     "name": "type",
+     "type": "varchar"
+    },
+    {
+     "name": "title",
+     "type": "varchar"
+    },
+    {
+     "name": "record_id",
+     "type": "integer"
+    },
+    {
+     "name": "action",
+     "type": "varchar"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime"
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime"
+    }
+   ],
+   "rows": 0
+  }
+ }
+}
