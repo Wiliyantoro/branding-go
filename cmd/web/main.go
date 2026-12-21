@@ -394,6 +394,10 @@ func main() {
 		render(w, tsShow, p)
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
 		p := homePageData(r, css, js, db)
 		render(w, tsHome, p)
 	})
@@ -423,6 +427,12 @@ func main() {
 		body := "User-agent: *\nDisallow: /admin\n\nSitemap: https://info.kgwilly.my.id/sitemap.xml\n"
 		w.Write([]byte(body))
 	})
+	mux.HandleFunc("/admin", func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	})
+	mux.HandleFunc("/admin/", func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	})
 	mux.HandleFunc("/contact", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -430,6 +440,16 @@ func main() {
 		}
 		contactHandler(w, r, db, tsHome, css, js)
 	})
+	pub := os.Getenv("WEB_PUBLIC")
+	if pub == "" {
+		pub = "/var/www/branding/public"
+	}
+	mux.Handle("/build/", http.StripPrefix("/build/", http.FileServer(http.Dir(pub+"/build"))))
+	mux.Handle("/storage/", http.StripPrefix("/storage/", http.FileServer(http.Dir(pub+"/storage"))))
+	mux.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir(pub+"/css"))))
+	mux.Handle("/fonts/", http.StripPrefix("/fonts/", http.FileServer(http.Dir(pub+"/fonts"))))
+	mux.Handle("/og-image.jpg", http.FileServer(http.Dir(pub)))
+	mux.Handle("/favicon.ico", http.FileServer(http.Dir(pub)))
 	port := os.Getenv("WEB_PORT")
 	if port == "" {
 		port = "8082"
