@@ -18,7 +18,7 @@
 <tr>
 <td class="cell-id" title="{{.ID}}">{{substr .ID 0 8}}&hellip;</td>
 {{range $f := $.Collection.Fields}}{{$val := index $row.Values $f.Name}}
-<td>
+<td class="col-{{$f.Name}}">
 {{if eq $f.Type "bool"}}
   {{if eq $val "true"}}<span class="badge badge-yes">Ya</span>{{else}}<span class="badge badge-no">Tidak</span>{{end}}
 {{else if or (eq $f.Name "image") (eq $f.Name "featured_image") (eq $f.Name "client_avatar")}}
