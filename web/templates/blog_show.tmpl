@@ -47,12 +47,12 @@
                 <i class="fas fa-arrow-left mr-2" aria-hidden="true"></i> All Posts
             </a>
             <div class="flex space-x-3">
-                <a href="https://twitter.com/intent/tweet?url=/blog/{{ .Slug }}&text={{ .Title }}"
+                <a href="https://twitter.com/intent/tweet?url={{.ShareURL}}&text={{.Title}}"
                    target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke Twitter"
                    class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all text-gray-600">
                     <i class="fab fa-twitter" aria-hidden="true"></i>
                 </a>
-                <a href="https://www.linkedin.com/shareArticle?mini=true&url=/blog/{{ .Slug }}"
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url={{.ShareURL}}"
                    target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke LinkedIn"
                    class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all text-gray-600">
                     <i class="fab fa-linkedin" aria-hidden="true"></i>

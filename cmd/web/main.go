@@ -50,6 +50,7 @@ type Page struct {
 	FeaturedImageURL                              string
 	ViewsCount                                    int
 	Slug                                          string
+	ShareURL                                      string
 	Excerpt                                       string
 }
 
@@ -342,6 +343,7 @@ func main() {
 		"Seq":        func(n int) []int { s := make([]int, n); for i := range s { s[i] = i }; return s },
 		"splitComma": func(s string) []string { return strings.Split(s, ",") },
 		"errField":   func(m map[string]string, k string) string { return m[k] },
+		"urlenc":     url.QueryEscape,
 	}
 	tsHome := template.Must(template.New("base").Funcs(funcs).ParseFiles("web/templates/base.tmpl", "web/templates/home.tmpl"))
 	tsBlog := template.Must(template.New("base").Funcs(funcs).ParseFiles("web/templates/base.tmpl", "web/templates/blog_index.tmpl"))
@@ -383,6 +385,7 @@ func main() {
 		p.FeaturedImageURL = store.MediaURL(b.FeaturedImage)
 		p.ViewsCount = b.ViewsCount
 		p.Slug = b.Slug
+		p.ShareURL = "https://info.kgwilly.my.id/blog/" + b.Slug
 		p.Excerpt = b.Excerpt
 		src := b.SafeHTML
 		if src == "" {
