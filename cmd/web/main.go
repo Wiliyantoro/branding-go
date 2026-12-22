@@ -141,7 +141,7 @@ func basePage(sett store.Settings, r *http.Request, css, js string) Page {
 		URL: "https://info.kgwilly.my.id" + r.URL.Path,
 		ViteCSS: css, ViteJS: js,
 		FaviconURL: "/favicon.ico", FaviconVersion: "/favicon.ico?v=" + favVersion(),
-		OGImage: "/og-image.jpg", OGType: "website",
+		OGImage: "https://info.kgwilly.my.id/og-image.jpg", OGType: "website",
 		Year: time.Now().Year(),
 		OrgLDJS: orgLD(sett, "/favicon.ico"),
 		SocialLinks: []SocialLink{}, ContactSocials: []SocialLink{},

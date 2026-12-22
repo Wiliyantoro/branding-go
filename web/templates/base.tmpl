@@ -39,7 +39,11 @@
     </script>
 
     <!-- Article schema for blog pages — yields from blog.show.blade.php -->
-    {{if .ArticleLDJS}}{{.ArticleLDJS}}{{end}}
+    {{if .ArticleLDJS}}
+    <script type="application/ld+json">
+    {{.ArticleLDJS}}
+    </script>
+    {{end}}
 
     </head>
 <body class="bg-gray-50 text-gray-900 antialiased font-sans">
