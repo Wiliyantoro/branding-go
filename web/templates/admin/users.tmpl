@@ -1,0 +1,51 @@
+{{define "content"}}
+<div class="page-head">
+<h1>Users</h1>
+<a href="/admin/users/new" class="btn btn-sm">+ Tambah User</a>
+</div>
+<div class="notice-warning">
+<strong>Perhatian:</strong> semua user di sini adalah superuser PocketBase dengan akses penuh ke dashboard dan data. Belum ada role terbatas, jadi tambahkan hanya orang yang benar-benar dipercaya.
+</div>
+<div class="table-wrap">
+<table>
+<colgroup><col style="width:34%"><col style="width:16%"><col style="width:17%"><col style="width:17%"><col style="width:16%"></colgroup>
+<thead>
+<tr>
+<th>Email</th>
+<th>Status</th>
+<th>Dibuat</th>
+<th>Diperbarui</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody>
+{{if not .Rows}}<tr><td colspan="5" class="empty">Belum ada user.</td></tr>{{end}}
+{{range .Rows}}
+<tr>
+<td>
+<strong>{{.Email}}</strong>
+{{if .IsCurrent}} <span class="badge badge-current">Akun kamu</span>{{end}}
+<div class="cell-id" title="{{.ID}}">ID {{substr .ID 0 8}}&hellip;</div>
+</td>
+<td>{{if .Verified}}<span class="badge badge-yes">Terverifikasi</span>{{else}}<span class="badge badge-no">Belum terverifikasi</span>{{end}}</td>
+<td>{{.Created}}</td>
+<td>{{.Updated}}</td>
+<td>
+<div class="actions">
+<a href="/admin/users/{{.ID}}/edit" class="btn btn-ghost btn-sm">Edit</a>
+{{if .IsCurrent}}
+<button type="button" class="btn btn-danger btn-sm" disabled title="Akun yang sedang login tidak bisa dihapus">Hapus</button>
+{{else if le $.Total 1}}
+<button type="button" class="btn btn-danger btn-sm" disabled title="Superuser terakhir tidak bisa dihapus">Hapus</button>
+{{else}}
+<a href="/admin/users/{{.ID}}/delete" class="btn btn-danger btn-sm">Hapus</a>
+{{end}}
+</div>
+</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+<p class="muted" style="margin-top:1rem;">{{.Total}} user superuser.</p>
+{{end}}

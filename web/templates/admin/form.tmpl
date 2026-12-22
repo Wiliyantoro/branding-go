@@ -2,6 +2,7 @@
 <div class="form-card">
 <h1>{{if eq .Action "edit"}}Ubah{{else}}Tambah{{end}} {{.Collection.Label}}</h1>
 <form method="post" action="/admin/{{.Collection.Name}}/{{if eq .Action "edit"}}{{.Record.ID}}/edit{{else}}new{{end}}">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
 {{range .Collection.Fields}}{{$f := .}}
 <div class="form-group">
 {{$val := index $.Record.Data $f.Name}}

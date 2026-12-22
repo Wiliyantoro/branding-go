@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="form-card">
+<h1>Hapus User</h1>
+{{if .CanDelete}}
+<p>Kamu akan menghapus superuser <strong>{{.User.Email}}</strong>. User ini langsung kehilangan akses ke dashboard.</p>
+<form method="post" action="/admin/users/{{.User.ID}}/delete" style="margin-top:1.25rem;">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<div class="form-group">
+<label for="current-password">Password kamu saat ini</label>
+<input id="current-password" type="password" name="current_password" autocomplete="current-password" required>
+<div class="field-hint">Wajib untuk konfirmasi penghapusan. Login sebagai {{.CurrentUser}}.</div>
+</div>
+<div class="form-actions">
+<button type="submit" class="btn btn-danger">Ya, Hapus User</button>
+<a href="/admin/users" class="btn btn-ghost">Batal</a>
+</div>
+</form>
+{{else}}
+<div class="notice-warning">
+{{if .User.IsCurrent}}Akun yang sedang login tidak bisa dihapus.{{else}}Superuser terakhir tidak bisa dihapus.{{end}}
+</div>
+<div class="form-actions">
+<a href="/admin/users" class="btn btn-ghost">Kembali ke Users</a>
+</div>
+{{end}}
+</div>
+{{end}}

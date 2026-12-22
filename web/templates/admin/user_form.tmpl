@@ -1,0 +1,34 @@
+{{define "content"}}
+<div class="form-card">
+<h1>{{if eq .Action "edit"}}Ubah User{{else}}Tambah User{{end}}</h1>
+<div class="notice-warning">
+User ini akan menjadi <strong>superuser dengan akses penuh</strong>. Belum ada role terbatas.
+</div>
+<form method="post" action="/admin/users/{{if eq .Action "edit"}}{{.ID}}/edit{{else}}new{{end}}">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<div class="form-group">
+<label for="user-email">Email</label>
+<input id="user-email" type="email" name="email" value="{{.Email}}" autocomplete="email" required>
+</div>
+<div class="form-group">
+<label for="user-password">{{if eq .Action "edit"}}Password baru{{else}}Password{{end}}</label>
+<input id="user-password" type="password" name="password" autocomplete="new-password" {{if eq .Action "new"}}required{{end}}>
+<div class="field-hint">{{if eq .Action "edit"}}Kosongkan jika password tidak diubah. {{end}}Minimal {{.MinPasswordLength}} karakter.</div>
+</div>
+<div class="form-group">
+<label for="user-password-confirm">Konfirmasi password</label>
+<input id="user-password-confirm" type="password" name="password_confirm" autocomplete="new-password" {{if eq .Action "new"}}required{{end}}>
+</div>
+<hr class="form-divider">
+<div class="form-group">
+<label for="current-password">Password kamu saat ini</label>
+<input id="current-password" type="password" name="current_password" autocomplete="current-password" required>
+<div class="field-hint">Wajib untuk konfirmasi perubahan user. Login sebagai {{.CurrentUser}}.</div>
+</div>
+<div class="form-actions">
+<button type="submit" class="btn">Simpan User</button>
+<a href="/admin/users" class="btn btn-ghost">Batal</a>
+</div>
+</form>
+</div>
+{{end}}
