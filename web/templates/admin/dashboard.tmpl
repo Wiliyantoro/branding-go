@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1 style="margin-bottom:1.5rem;">Dashboard</h1>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem;">
+{{range .Stats}}
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:0.5rem;padding:1rem;">
+<div style="font-size:0.75rem;color:#64748b;text-transform:uppercase;">{{.Label}}</div>
+<div style="font-size:1.5rem;font-weight:700;color:#111827;">{{.Value}}</div>
+</div>
+{{end}}
+</div>
+<p style="color:#64748b;">Kelola konten situs dari menu kiri. Perubahan langsung terpublish.</p>
+{{end}}

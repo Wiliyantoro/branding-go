@@ -149,9 +149,9 @@ func basePage(sett store.Settings, r *http.Request, css, js string) Page {
 	}
 }
 
-func render(w http.ResponseWriter, ts *template.Template, p Page) {
+func render(w http.ResponseWriter, ts *template.Template, data any) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := ts.ExecuteTemplate(w, "base", p); err != nil {
+	if err := ts.ExecuteTemplate(w, "base", data); err != nil {
 		log.Println("render:", err)
 	}
 }
@@ -325,26 +325,28 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+var templateFuncs = template.FuncMap{
+	"limit":      limit,
+	"rupiah":     store.RupiahID,
+	"substr":     substr,
+	"upper2":     upper2,
+	"trim":       strings.TrimSpace,
+	"upper":      strings.ToUpper,
+	"ucfirst":    func(s string) string { return strings.ToUpper(s[:1]) + s[1:] },
+	"year":       func() int { return time.Now().Year() },
+	"Seq":        func(n int) []int { s := make([]int, n); for i := range s { s[i] = i }; return s },
+	"splitComma": func(s string) []string { return strings.Split(s, ",") },
+	"errField":   func(m map[string]string, k string) string { return m[k] },
+	"urlenc":     url.QueryEscape,
+}
+
 func main() {
 	db, err := store.OpenDB()
 	if err != nil {
 		log.Fatal("db: ", err)
 	}
 	css, js := assetManifest()
-	funcs := template.FuncMap{
-		"limit":      limit,
-		"rupiah":     store.RupiahID,
-		"substr":     substr,
-		"upper2":     upper2,
-		"trim":       strings.TrimSpace,
-		"upper":      strings.ToUpper,
-		"ucfirst":    func(s string) string { return strings.ToUpper(s[:1]) + s[1:] },
-		"year":       func() int { return time.Now().Year() },
-		"Seq":        func(n int) []int { s := make([]int, n); for i := range s { s[i] = i }; return s },
-		"splitComma": func(s string) []string { return strings.Split(s, ",") },
-		"errField":   func(m map[string]string, k string) string { return m[k] },
-		"urlenc":     url.QueryEscape,
-	}
+	funcs := templateFuncs
 	tsHome := template.Must(template.New("base").Funcs(funcs).ParseFiles("web/templates/base.tmpl", "web/templates/home.tmpl"))
 	tsBlog := template.Must(template.New("base").Funcs(funcs).ParseFiles("web/templates/base.tmpl", "web/templates/blog_index.tmpl"))
 	tsShow := template.Must(template.New("base").Funcs(funcs).ParseFiles("web/templates/base.tmpl", "web/templates/blog_show.tmpl"))
@@ -430,12 +432,9 @@ func main() {
 		body := "User-agent: *\nDisallow: /admin\n\nSitemap: https://info.kgwilly.my.id/sitemap.xml\n"
 		w.Write([]byte(body))
 	})
-	mux.HandleFunc("/admin", func(w http.ResponseWriter, r *http.Request) {
-		http.NotFound(w, r)
-	})
-	mux.HandleFunc("/admin/", func(w http.ResponseWriter, r *http.Request) {
-		http.NotFound(w, r)
-	})
+	mux.HandleFunc("/admin/login", adminLoginHandler)
+	mux.HandleFunc("/admin/logout", adminLogoutHandler)
+	mux.HandleFunc("/admin/", adminRouter)
 	mux.HandleFunc("/contact", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

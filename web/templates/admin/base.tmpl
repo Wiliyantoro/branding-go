@@ -1,0 +1,78 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} - Admin Branding</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #111827; line-height: 1.5; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.app { display: flex; min-height: 100vh; }
+aside { width: 240px; background: #1e293b; color: #fff; flex-shrink: 0; }
+aside h2 { font-size: 1.125rem; padding: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid #334155; }
+aside ul { list-style: none; }
+aside li a { display: block; padding: 0.625rem 1.25rem; color: #cbd5e1; }
+aside li a:hover { background: #334155; color: #fff; text-decoration: none; }
+aside li a.active { background: #2563eb; color: #fff; }
+main { flex: 1; padding: 1.5rem; max-width: 100%; }
+header { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 1.5rem; }
+.btn { display: inline-block; padding: 0.5rem 1rem; background: #2563eb; color: #fff; border: none; border-radius: 0.375rem; cursor: pointer; font-size: 0.875rem; }
+.btn:hover { background: #1d4ed8; }
+.btn-ghost { background: transparent; border: 1px solid #cbd5e1; color: #374151; }
+.btn-ghost:hover { background: #f1f5f9; }
+.btn-danger { background: #dc2626; color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-sm { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: #fff; }
+th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+th { background: #f1f5f9; font-size: 0.875rem; color: #475569; }
+tr:hover { background: #f8fafc; }
+.empty { color: #64748b; font-style: italic; }
+.badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+.badge-yes { background: #dcfce7; color: #166534; }
+.badge-no { background: #fee2e2; color: #991b1b; }
+.form-card { background: #fff; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; max-width: 640px; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem; color: #374151; }
+.form-group input, .form-group textarea { width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.875rem; }
+.form-group input:focus, .form-group textarea:focus { outline: none; border-color: #2563eb; }
+.form-group .field-hint { font-size: 0.75rem; color: #64748b; margin-top: 0.25rem; }
+.form-group input[type="checkbox"] { width: auto; margin-right: 0.5rem; }
+.flash-error { background: #fee2e2; color: #991b1b; padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 1rem; border: 1px solid #fecaca; }
+.flash-error ul { margin-left: 1rem; }
+.danger-confirm { color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem; }
+footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; color: #64748b; }
+@media (max-width: 640px) { .app { flex-direction: column; } aside { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<h2>Admin Branding</h2>
+<ul>
+<li><a href="/admin/" {{if eq .Page "dashboard"}}class="active"{{end}}>Dashboard</a></li>
+<li><a href="/admin/blog_posts" {{if eq .Page "blog_posts"}}class="active"{{end}}>Blog Posts</a></li>
+<li><a href="/admin/services" {{if eq .Page "services"}}class="active"{{end}}>Services</a></li>
+<li><a href="/admin/testimonials" {{if eq .Page "testimonials"}}class="active"{{end}}>Testimonials</a></li>
+<li><a href="/admin/portfolios" {{if eq .Page "portfolios"}}class="active"{{end}}>Portfolios</a></li>
+<li><a href="/admin/settings" {{if eq .Page "settings"}}class="active"{{end}}>Settings</a></li>
+<li style="margin-top:auto; padding:1rem;"><a href="/admin/logout" style="color:#94a3b8;">Logout</a></li>
+</ul>
+</aside>
+<main>
+{{if .Error}}<div class="flash-error"><strong>Error:</strong> {{.Error}}</div>{{end}}
+{{if .Flash}}<div style="background:#dcfce7;color:#166534;padding:0.75rem;border-radius:0.375rem;margin-bottom:1rem;border:1px solid #bbf7d0;">{{.Flash}}</div>{{end}}
+{{template "content" .}}
+<footer>
+KANG WILLY Admin &middot; <a href="/">Lihat situs</a>
+</footer>
+</main>
+</div>
+</body>
+</html>
+{{end}}
