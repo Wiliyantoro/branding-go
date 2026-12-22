@@ -1,0 +1,57 @@
+{{define "content"}}
+<div class="form-card">
+<h1>{{if eq .Action "edit"}}Ubah API Key{{else}}Buat API Key{{end}}</h1>
+<div class="notice-warning">
+Satu key untuk satu agent. Beri scope seminimal mungkin; scope publish dan delete hanya untuk agent yang benar-benar dipercaya.
+</div>
+<form method="post" action="/admin/api_keys/{{if eq .Action "edit"}}{{.ID}}/edit{{else}}new{{end}}">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<div class="form-group">
+<label for="agent-name">Nama agent</label>
+<input id="agent-name" type="text" name="name" value="{{.Name}}" placeholder="Contoh: Jarvis Penulis Artikel" required>
+</div>
+<div class="form-group">
+<label>Scope izin</label>
+<div class="scope-list">
+{{range .Scopes}}
+<label class="scope-option">
+<input type="checkbox" name="scopes" value="{{.Value}}" {{if .Selected}}checked{{end}}>
+<span><strong>{{.Label}}</strong> <code>{{.Value}}</code><small>{{.Help}}</small></span>
+</label>
+{{end}}
+</div>
+</div>
+{{if eq .Action "new"}}
+<div class="form-group">
+<label for="expires-days">Masa berlaku</label>
+<select id="expires-days" name="expires_days" style="width:100%;padding:0.5625rem 0.75rem;border:1px solid #cbd5e1;border-radius:0.5rem;font:inherit;background:#fff;">
+<option value="90" selected>90 hari</option>
+<option value="30">30 hari</option>
+<option value="365">365 hari</option>
+<option value="0">Tanpa kedaluwarsa</option>
+</select>
+</div>
+{{else}}
+<div class="form-group">
+<label for="expires-date">Tanggal kedaluwarsa</label>
+<input id="expires-date" type="date" name="expires_date" value="{{.ExpiresDate}}">
+<div class="field-hint">Kosongkan untuk tanpa kedaluwarsa.</div>
+</div>
+<div class="form-group">
+<label class="check-row"><input type="checkbox" name="revoked" {{if .Revoked}}checked{{end}}> Revoke key ini</label>
+<div class="field-hint">Key yang di-revoke langsung ditolak Agent API.</div>
+</div>
+{{end}}
+<hr class="form-divider">
+<div class="form-group">
+<label for="current-password">Password kamu saat ini</label>
+<input id="current-password" type="password" name="current_password" autocomplete="current-password" required>
+<div class="field-hint">Wajib untuk konfirmasi perubahan API key. Login sebagai {{.CurrentUser}}.</div>
+</div>
+<div class="form-actions">
+<button type="submit" class="btn">{{if eq .Action "edit"}}Simpan API Key{{else}}Buat API Key{{end}}</button>
+<a href="/admin/api_keys" class="btn btn-ghost">Batal</a>
+</div>
+</form>
+</div>
+{{end}}

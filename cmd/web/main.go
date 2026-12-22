@@ -429,12 +429,13 @@ func main() {
 	})
 	mux.HandleFunc("/robots.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
-		body := "User-agent: *\nDisallow: /admin\n\nSitemap: https://info.kgwilly.my.id/sitemap.xml\n"
+		body := "User-agent: *\nDisallow: /admin\nDisallow: /api/agent/\n\nSitemap: https://info.kgwilly.my.id/sitemap.xml\n"
 		w.Write([]byte(body))
 	})
 	mux.HandleFunc("/admin/login", adminLoginHandler)
 	mux.HandleFunc("/admin/logout", adminLogoutHandler)
 	mux.HandleFunc("/admin/", adminRouter)
+	mux.HandleFunc("/api/agent/v1/", agentAPIHandler)
 	mux.HandleFunc("/contact", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

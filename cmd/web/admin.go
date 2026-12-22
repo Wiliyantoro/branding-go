@@ -443,6 +443,9 @@ func adminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 	if list, err := pb.listRecords(sess.PBToken, superusersCollection, url.Values{"perPage": {"1"}}); err == nil {
 		stats = append(stats, stat{Label: "Users", Value: list.TotalItems})
 	}
+	if list, err := pb.listRecords(sess.PBToken, agentAPIKeysCollection, url.Values{"perPage": {"1"}}); err == nil {
+		stats = append(stats, stat{Label: "API Keys", Value: list.TotalItems})
+	}
 	data := map[string]any{
 		"Title":       "Dashboard",
 		"Page":        "dashboard",
@@ -608,6 +611,10 @@ func adminRouter(w http.ResponseWriter, r *http.Request) {
 	collName := parts[0]
 	if collName == "users" {
 		adminUsersRouter(w, r, parts)
+		return
+	}
+	if collName == "api_keys" {
+		adminAPIKeysRouter(w, r, parts)
 		return
 	}
 	if _, ok := getAdminCollection(collName); !ok {

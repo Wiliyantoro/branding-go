@@ -1,0 +1,72 @@
+{{define "content"}}
+<div class="page-head">
+<h1>Dokumentasi Agent API</h1>
+<a href="/admin/api_keys/new" class="btn btn-sm">+ Buat API Key</a>
+</div>
+
+<div class="doc-card">
+<h2>Autentikasi</h2>
+<p>Setiap request memakai API key agent:</p>
+<div class="code-block" style="margin-top:0.75rem;">Authorization: Bearer kw_agent_&lt;prefix&gt;_&lt;secret&gt;</div>
+<p style="margin-top:0.75rem;">Alternatif header: <code>X-API-Key</code>. Base URL: <code>https://info.kgwilly.my.id/api/agent/v1</code></p>
+</div>
+
+<div class="doc-card">
+<h2>Endpoint artikel</h2>
+<ul>
+<li><code>GET /me</code> — cek nama agent, scope, dan kedaluwarsa key.</li>
+<li><code>GET /docs</code> — dokumentasi JSON untuk agent, scope <code>articles:read</code>.</li>
+<li><code>GET /articles?search=&amp;status=draft|published&amp;limit=20&amp;offset=0</code> — daftar artikel.</li>
+<li><code>GET /articles/{slug}</code> — detail artikel termasuk isi HTML.</li>
+<li><code>POST /articles</code> — buat artikel. Scope <code>articles:create</code>; status published juga butuh <code>articles:publish</code>.</li>
+<li><code>PATCH /articles/{slug}</code> — edit artikel. Slug tidak bisa diubah.</li>
+<li><code>POST /articles/{slug}/publish</code> — terbitkan artikel.</li>
+<li><code>POST /articles/{slug}/unpublish</code> — tarik artikel menjadi draft.</li>
+<li><code>DELETE /articles/{slug}</code> — hapus permanen, scope <code>articles:delete</code>.</li>
+<li><code>POST /media</code> — upload gambar multipart field <code>file</code>, maksimal 5 MB, scope <code>media:upload</code>.</li>
+</ul>
+<p>Artikel yang dibuat/diubah lewat API ditulis ke dashboard PocketBase dan database situs publik sekaligus, jadi draft terlihat di dashboard dan artikel published langsung tampil di situs.</p>
+</div>
+
+<div class="doc-card">
+<h2>Buat draft dari Markdown</h2>
+<div class="code-block">curl -X POST https://info.kgwilly.my.id/api/agent/v1/articles \
+  -H "Authorization: Bearer $AGENT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Judul Artikel",
+    "category": "Teknologi",
+    "excerpt": "Ringkasan singkat artikel.",
+    "featured_image_url": "https://info.kgwilly.my.id/storage/agent-uploads/2026/12/contoh.jpg",
+    "content_markdown": "# Judul Artikel\n\nIsi artikel dalam Markdown...",
+    "status": "draft"
+  }'</div>
+<p style="margin-top:0.75rem;">Field isi pilih salah satu: <code>content_markdown</code> atau <code>content_html</code>. HTML dan hasil Markdown disanitasi sebelum disimpan. Slug otomatis dari judul bila tidak diisi.</p>
+</div>
+
+<div class="doc-card">
+<h2>Publish dan edit</h2>
+<div class="code-block">curl -X POST https://info.kgwilly.my.id/api/agent/v1/articles/judul-artikel/publish \
+  -H "Authorization: Bearer $AGENT_API_KEY"
+
+curl -X PATCH https://info.kgwilly.my.id/api/agent/v1/articles/judul-artikel \
+  -H "Authorization: Bearer $AGENT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"excerpt":"Ringkasan baru.","content_markdown":"# Judul Artikel\n\nIsi revisi..."}'</div>
+</div>
+
+<div class="doc-card">
+<h2>Upload gambar</h2>
+<div class="code-block">curl -X POST https://info.kgwilly.my.id/api/agent/v1/media \
+  -H "Authorization: Bearer $AGENT_API_KEY" \
+  -F "file=@gambar.jpg"</div>
+<p style="margin-top:0.75rem;">Response berisi <code>url</code> dan <code>path</code>. Pakai salah satunya sebagai <code>featured_image_url</code> saat membuat atau mengedit artikel.</p>
+</div>
+
+<div class="doc-card">
+<h2>Scope</h2>
+<ul>
+{{range .Scopes}}<li><code>{{.Value}}</code> — {{.Label}}. {{.Help}}</li>{{end}}
+</ul>
+</div>
+{{end}}

@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="form-card" style="max-width:820px;">
+<h1>API Key Dibuat</h1>
+<div class="notice-warning">
+<strong>Simpan key ini sekarang.</strong> Key lengkap hanya ditampilkan sekali dan tidak bisa dilihat lagi dari dashboard. Berikan hanya ke agent <strong>{{.Name}}</strong> lewat jalur aman.
+</div>
+<p class="muted">Prefix: kw_agent_{{.Prefix}}_… · Scope: {{range .Scopes}}{{.}} {{end}}{{if .ExpiresAt}} · Kedaluwarsa: {{.ExpiresAt}}{{end}}</p>
+<div class="code-block api-key-value" style="margin:1rem 0;">{{.APIKey}}</div>
+<h2 style="font-size:1.125rem;margin:1.25rem 0 0.75rem;">Contoh untuk agent</h2>
+<div class="code-block">curl -H "Authorization: Bearer {{.APIKey}}" \
+  https://info.kgwilly.my.id/api/agent/v1/me
+
+curl -X POST https://info.kgwilly.my.id/api/agent/v1/articles \
+  -H "Authorization: Bearer {{.APIKey}}" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Judul Artikel","category":"Teknologi","content_markdown":"# Judul\n\nIsi artikel...","status":"draft"}'</div>
+<div class="form-actions">
+<a href="/admin/api_keys/docs" class="btn">Lihat Dokumentasi API</a>
+<a href="/admin/api_keys" class="btn btn-ghost">Kembali ke API Keys</a>
+</div>
+</div>
+{{end}}
