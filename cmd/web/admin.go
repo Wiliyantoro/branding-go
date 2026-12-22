@@ -46,7 +46,7 @@ func hasAdminSession(r *http.Request) bool {
 
 func renderErr(w http.ResponseWriter, msg string) {
 	tmpl := template.Must(template.New("err").ParseFiles("web/templates/admin/base.tmpl", "web/templates/admin/login.tmpl"))
-	data := map[string]any{"Title": "Login Admin", "Error": msg}
+	data := map[string]any{"Title": "Login Admin", "Page": "login", "Error": msg}
 	render(w, tmpl, data)
 }
 
@@ -141,7 +141,7 @@ func getAdminCollection(name string) (adminCollection, bool) {
 func adminLoginHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		tmpl := template.Must(template.New("login").ParseFiles("web/templates/admin/login.tmpl", "web/templates/admin/base.tmpl"))
-		render(w, tmpl, map[string]any{"Title": "Login Admin"})
+		render(w, tmpl, map[string]any{"Title": "Login Admin", "Page": "login"})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -186,10 +186,10 @@ func adminDashboardHandler(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			continue
 		}
-		stats = append(stats, stat{Label: coll, Value: list.TotalItems})
+		stats = append(stats, stat{Label: adminCollections[coll].Label, Value: list.TotalItems})
 	}
 	tmpl := template.Must(template.New("dashboard").Funcs(templateFuncs).ParseFiles("web/templates/admin/base.tmpl", "web/templates/admin/dashboard.tmpl"))
-	data := map[string]any{"Title": "Dashboard", "Stats": stats}
+	data := map[string]any{"Title": "Dashboard", "Page": "dashboard", "Stats": stats}
 	render(w, tmpl, data)
 }
 
@@ -225,6 +225,7 @@ func adminListHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl := template.Must(template.New("list").Funcs(templateFuncs).ParseFiles("web/templates/admin/base.tmpl", "web/templates/admin/list.tmpl"))
 	data := map[string]any{
 		"Title": coll.Label,
+		"Page": collName,
 		"Collection": coll,
 		"Rows": rows,
 	}
@@ -292,6 +293,7 @@ func adminFormHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	data := map[string]any{
 		"Title": coll.Label + " - " + action,
+		"Page": collName,
 		"Collection": coll,
 		"Record": rec,
 		"Action": action,

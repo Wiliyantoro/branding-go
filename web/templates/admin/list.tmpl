@@ -1,31 +1,49 @@
 {{define "content"}}
-<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;">
+<div class="page-head">
 <h1>{{.Collection.Label}}</h1>
 <a href="/admin/{{.Collection.Name}}/new" class="btn btn-sm">+ Tambah</a>
 </div>
+<div class="table-wrap">
 <table>
 <thead>
 <tr>
 <th>ID</th>
 {{range .Collection.Fields}}<th>{{.Label}}</th>{{end}}
-<th style="width:140px;">Aksi</th>
+<th>Aksi</th>
 </tr>
 </thead>
 <tbody>
 {{if not .Rows}}<tr><td colspan="100%" class="empty">Belum ada data.</td></tr>{{end}}
 {{range .Rows}}{{$row := .}}
 <tr>
-<td style="font-family:monospace;font-size:0.75rem;color:#64748b;">{{.ID}}</td>
-{{range $f := $.Collection.Fields}}<td>{{index $row.Values $f.Name}}</td>{{end}}
+<td class="cell-id" title="{{.ID}}">{{substr .ID 0 8}}&hellip;</td>
+{{range $f := $.Collection.Fields}}{{$val := index $row.Values $f.Name}}
 <td>
-<a href="/admin/{{$.Collection.Name}}/{{.ID}}/edit" class="btn-ghost btn-sm">Edit</a>
-<form style="display:inline;" onsubmit="return confirm('Hapus data ini?')" action="/admin/{{$.Collection.Name}}/{{.ID}}/delete" method="post">
-<button type="submit" class="btn-danger btn-sm">Hapus</button>
+{{if eq $f.Type "bool"}}
+  {{if eq $val "true"}}<span class="badge badge-yes">Ya</span>{{else}}<span class="badge badge-no">Tidak</span>{{end}}
+{{else if or (eq $f.Name "image") (eq $f.Name "featured_image") (eq $f.Name "client_avatar")}}
+  {{if and $val (ne $val "<nil>")}}<img class="thumb" src="{{$val}}" alt="" loading="lazy">{{else}}<span class="thumb-empty">Tanpa gambar</span>{{end}}
+{{else if eq $f.Type "url"}}
+  {{if and $val (ne $val "<nil>")}}<a class="cell-url" href="{{$val}}" target="_blank" rel="noopener noreferrer" title="{{$val}}">{{$val}}</a>{{else}}<span class="cell-empty">&mdash;</span>{{end}}
+{{else if eq $f.Type "textarea"}}
+  {{if and $val (ne $val "<nil>")}}<span class="cell-clamp" title="{{$val}}">{{$val}}</span>{{else}}<span class="cell-empty">&mdash;</span>{{end}}
+{{else}}
+  {{if and $val (ne $val "<nil>")}}{{$val}}{{else}}<span class="cell-empty">&mdash;</span>{{end}}
+{{end}}
+</td>
+{{end}}
+<td>
+<div class="actions">
+<a href="/admin/{{$.Collection.Name}}/{{.ID}}/edit" class="btn btn-ghost btn-sm">Edit</a>
+<form onsubmit="return confirm('Hapus data ini?')" action="/admin/{{$.Collection.Name}}/{{.ID}}/delete" method="post">
+<button type="submit" class="btn btn-danger btn-sm">Hapus</button>
 </form>
+</div>
 </td>
 </tr>
 {{end}}
 </tbody>
 </table>
-<p style="margin-top:1rem;color:#64748b;">{{len .Rows}} item ditampilkan.</p>
+</div>
+<p class="muted" style="margin-top:1rem;">{{len .Rows}} item ditampilkan.</p>
 {{end}}

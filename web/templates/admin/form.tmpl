@@ -4,21 +4,25 @@
 <form method="post" action="/admin/{{.Collection.Name}}/{{if eq .Action "edit"}}{{.Record.ID}}/edit{{else}}new{{end}}">
 {{range .Collection.Fields}}{{$f := .}}
 <div class="form-group">
-<label>{{.Label}}</label>
 {{$val := index $.Record.Data $f.Name}}
 {{if eq $f.Type "bool"}}
-<label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" name="{{$f.Name}}" {{if $val}}checked{{end}}>{{$f.Label}}</label>
-{{else if eq $f.Type "textarea"}}
-<textarea name="{{$f.Name}}" rows="4">{{$val}}</textarea>
+<label class="check-row"><input type="checkbox" name="{{$f.Name}}" {{if $val}}checked{{end}}> {{$f.Label}}</label>
 {{else}}
-<input type="{{$f.Type}}" name="{{$f.Name}}" value="{{$val}}">
+<label for="field-{{$f.Name}}">{{$f.Label}}</label>
+{{if eq $f.Type "textarea"}}
+<textarea id="field-{{$f.Name}}" name="{{$f.Name}}" rows="5">{{$val}}</textarea>
+{{else}}
+<input id="field-{{$f.Name}}" type="{{if eq $f.Type "slug"}}text{{else if eq $f.Type "datetime"}}text{{else}}{{$f.Type}}{{end}}" name="{{$f.Name}}" value="{{$val}}">
 {{end}}
 {{if eq $f.Type "slug"}}<div class="field-hint">Slug digunakan di URL, contoh: tutorial-html-1</div>{{end}}
 {{if eq $f.Type "datetime"}}<div class="field-hint">Format: 2026-12-22T09:00:00Z</div>{{end}}
+{{end}}
 </div>
 {{end}}
+<div class="form-actions">
 <button type="submit" class="btn">Simpan</button>
-<a href="/admin/{{.Collection.Name}}" class="btn-ghost btn-sm">Batal</a>
+<a href="/admin/{{.Collection.Name}}" class="btn btn-ghost">Batal</a>
+</div>
 </form>
 </div>
 {{end}}
