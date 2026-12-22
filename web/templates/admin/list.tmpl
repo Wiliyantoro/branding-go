@@ -1,0 +1,31 @@
+{{define "content"}}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;">
+<h1>{{.Collection.Label}}</h1>
+<a href="/admin/{{.Collection.Name}}/new" class="btn btn-sm">+ Tambah</a>
+</div>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+{{range .Collection.Fields}}<th>{{.Label}}</th>{{end}}
+<th style="width:140px;">Aksi</th>
+</tr>
+</thead>
+<tbody>
+{{if not .Rows}}<tr><td colspan="100%" class="empty">Belum ada data.</td></tr>{{end}}
+{{range .Rows}}{{$row := .}}
+<tr>
+<td style="font-family:monospace;font-size:0.75rem;color:#64748b;">{{.ID}}</td>
+{{range $f := $.Collection.Fields}}<td>{{index $row.Values $f.Name}}</td>{{end}}
+<td>
+<a href="/admin/{{$.Collection.Name}}/{{.ID}}/edit" class="btn-ghost btn-sm">Edit</a>
+<form style="display:inline;" onsubmit="return confirm('Hapus data ini?')" action="/admin/{{$.Collection.Name}}/{{.ID}}/delete" method="post">
+<button type="submit" class="btn-danger btn-sm">Hapus</button>
+</form>
+</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+<p style="margin-top:1rem;color:#64748b;">{{len .Rows}} item ditampilkan.</p>
+{{end}}

@@ -1,0 +1,24 @@
+{{define "content"}}
+<div class="form-card">
+<h1>{{if eq .Action "edit"}}Ubah{{else}}Tambah{{end}} {{.Collection.Label}}</h1>
+<form method="post" action="/admin/{{.Collection.Name}}/{{if eq .Action "edit"}}{{.Record.ID}}/edit{{else}}new{{end}}">
+{{range .Collection.Fields}}{{$f := .}}
+<div class="form-group">
+<label>{{.Label}}</label>
+{{$val := index $.Record.Data $f.Name}}
+{{if eq $f.Type "bool"}}
+<label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" name="{{$f.Name}}" {{if $val}}checked{{end}}>{{$f.Label}}</label>
+{{else if eq $f.Type "textarea"}}
+<textarea name="{{$f.Name}}" rows="4">{{$val}}</textarea>
+{{else}}
+<input type="{{$f.Type}}" name="{{$f.Name}}" value="{{$val}}">
+{{end}}
+{{if eq $f.Type "slug"}}<div class="field-hint">Slug digunakan di URL, contoh: tutorial-html-1</div>{{end}}
+{{if eq $f.Type "datetime"}}<div class="field-hint">Format: 2026-12-22T09:00:00Z</div>{{end}}
+</div>
+{{end}}
+<button type="submit" class="btn">Simpan</button>
+<a href="/admin/{{.Collection.Name}}" class="btn-ghost btn-sm">Batal</a>
+</form>
+</div>
+{{end}}
