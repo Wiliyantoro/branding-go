@@ -37,6 +37,7 @@
 <div class="actions">
 <a href="/admin/{{$.Collection.Name}}/{{.ID}}/edit" class="btn btn-ghost btn-sm">Edit</a>
 <form onsubmit="return confirm('Hapus data ini?')" action="/admin/{{$.Collection.Name}}/{{.ID}}/delete" method="post">
+<input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
 <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
 </form>
 </div>

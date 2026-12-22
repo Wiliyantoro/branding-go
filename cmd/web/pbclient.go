@@ -7,74 +7,75 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
-	"sync"
 	"time"
 )
 
 type pbClient struct {
 	baseURL    string
-	email      string
-	password   string
-	token      string
-	tokenMu    sync.RWMutex
-	tokenExp   time.Time
 	httpClient *http.Client
 }
 
 func newPBClient() *pbClient {
 	return &pbClient{
 		baseURL:    "http://127.0.0.1:8190",
-		email:      os.Getenv("PB_ADMIN_EMAIL"),
-		password:   os.Getenv("PB_ADMIN_PASSWORD"),
 		httpClient: &http.Client{Timeout: 15 * time.Second},
 	}
 }
 
-func (c *pbClient) authToken() (string, error) {
-	c.tokenMu.RLock()
-	if c.token != "" && time.Now().Before(c.tokenExp) {
-		defer c.tokenMu.RUnlock()
-		return c.token, nil
-	}
-	c.tokenMu.RUnlock()
+type pbError struct {
+	Status int
+	Body   string
+}
 
-	c.tokenMu.Lock()
-	defer c.tokenMu.Unlock()
-	// double check after write lock
-	if c.token != "" && time.Now().Before(c.tokenExp) {
-		return c.token, nil
+func (e *pbError) Error() string {
+	return fmt.Sprintf("pocketbase request failed with status %d", e.Status)
+}
+
+func pbErrorStatus(err error) int {
+	if e, ok := err.(*pbError); ok {
+		return e.Status
 	}
-	body := map[string]string{"identity": c.email, "password": c.password}
+	return 0
+}
+
+type pbAuthResult struct {
+	Token  string   `json:"token"`
+	Record PBRecord `json:"record"`
+}
+
+// authWithPassword verifies a PocketBase superuser and returns that user's
+// own API token. Admin API calls use this per-session token instead of a
+// shared service credential from the environment.
+func (c *pbClient) authWithPassword(email, password string) (*pbAuthResult, error) {
+	body := map[string]string{"identity": email, "password": password}
 	buf, _ := json.Marshal(body)
-	req, err := http.NewRequest("POST", c.baseURL+"/api/collections/_superusers/auth-with-password", bytes.NewReader(buf))
+	req, err := http.NewRequest(http.MethodPost, c.baseURL+"/api/collections/_superusers/auth-with-password", bytes.NewReader(buf))
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return "", fmt.Errorf("pb auth %d", resp.StatusCode)
+	out, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		return nil, &pbError{Status: resp.StatusCode, Body: string(out)}
 	}
-	var res struct {
-		Token string `json:"token"`
+	var res pbAuthResult
+	if err := json.Unmarshal(out, &res); err != nil {
+		return nil, err
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
-		return "", err
+	if res.Token == "" || res.Record.ID == "" {
+		return nil, fmt.Errorf("pocketbase auth response incomplete")
 	}
-	c.token = res.Token
-	c.tokenExp = time.Now().Add(24 * time.Hour)
-	return c.token, nil
+	return &res, nil
 }
 
-func (c *pbClient) do(method, path string, query url.Values, body any) ([]byte, error) {
-	token, err := c.authToken()
-	if err != nil {
-		return nil, err
+func (c *pbClient) do(token, method, path string, query url.Values, body any) ([]byte, error) {
+	if token == "" {
+		return nil, fmt.Errorf("pocketbase token kosong")
 	}
 	u := c.baseURL + path
 	if query != nil {
@@ -100,29 +101,29 @@ func (c *pbClient) do(method, path string, query url.Values, body any) ([]byte, 
 	defer resp.Body.Close()
 	out, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("pb %s %s -> %d: %s", method, path, resp.StatusCode, string(out))
+		return nil, &pbError{Status: resp.StatusCode, Body: string(out)}
 	}
 	return out, nil
 }
 
 type PBRecord struct {
-	ID              string                 `json:"id"`
-	Created         string                 `json:"created"`
-	Updated         string                 `json:"updated"`
-	CollectionID    string                 `json:"collectionId"`
-	CollectionName  string                 `json:"collectionName"`
-	Data            map[string]interface{} `json:"-"`
-	raw             []byte
+	ID             string                 `json:"id"`
+	Created        string                 `json:"created"`
+	Updated        string                 `json:"updated"`
+	CollectionID   string                 `json:"collectionId"`
+	CollectionName string                 `json:"collectionName"`
+	Data           map[string]interface{} `json:"-"`
+	raw            []byte
 }
 
 func (p *PBRecord) UnmarshalJSON(data []byte) error {
 	p.raw = data
 	var raw struct {
-		ID              string                 `json:"id"`
-		Created         string                 `json:"created"`
-		Updated         string                 `json:"updated"`
-		CollectionID    string                 `json:"collectionId"`
-		CollectionName  string                 `json:"collectionName"`
+		ID             string `json:"id"`
+		Created        string `json:"created"`
+		Updated        string `json:"updated"`
+		CollectionID   string `json:"collectionId"`
+		CollectionName string `json:"collectionName"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
@@ -171,15 +172,19 @@ func (p *PBRecord) Int(k string) int {
 }
 
 type PBList struct {
-	Page       int         `json:"page"`
-	PerPage    int         `json:"perPage"`
-	TotalPages int         `json:"totalPages"`
-	TotalItems int         `json:"totalItems"`
-	Items      []PBRecord  `json:"items"`
+	Page       int        `json:"page"`
+	PerPage    int        `json:"perPage"`
+	TotalPages int        `json:"totalPages"`
+	TotalItems int        `json:"totalItems"`
+	Items      []PBRecord `json:"items"`
 }
 
-func (c *pbClient) listRecords(collection string, query url.Values) (*PBList, error) {
-	out, err := c.do("GET", "/api/collections/"+collection+"/records", query, nil)
+func pbRecordsPath(collection string) string {
+	return "/api/collections/" + url.PathEscape(collection) + "/records"
+}
+
+func (c *pbClient) listRecords(token, collection string, query url.Values) (*PBList, error) {
+	out, err := c.do(token, http.MethodGet, pbRecordsPath(collection), query, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -187,15 +192,11 @@ func (c *pbClient) listRecords(collection string, query url.Values) (*PBList, er
 	if err := json.Unmarshal(out, &list); err != nil {
 		return nil, err
 	}
-	for i := range list.Items {
-		list.Items[i].Data = map[string]interface{}{}
-		json.Unmarshal(list.Items[i].raw, &list.Items[i].Data)
-	}
 	return &list, nil
 }
 
-func (c *pbClient) getRecord(collection, id string) (*PBRecord, error) {
-	out, err := c.do("GET", "/api/collections/"+collection+"/records/"+id, nil, nil)
+func (c *pbClient) getRecord(token, collection, id string) (*PBRecord, error) {
+	out, err := c.do(token, http.MethodGet, pbRecordsPath(collection)+"/"+url.PathEscape(id), nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -203,47 +204,36 @@ func (c *pbClient) getRecord(collection, id string) (*PBRecord, error) {
 	if err := json.Unmarshal(out, &rec); err != nil {
 		return nil, err
 	}
-	rec.Data = map[string]interface{}{}
-	json.Unmarshal(rec.raw, &rec.Data)
 	return &rec, nil
 }
 
-func (c *pbClient) createRecord(collection string, data map[string]interface{}) (*PBRecord, error) {
-	out, err := c.do("POST", "/api/collections/"+collection+"/records", nil, data)
+func (c *pbClient) createRecord(token, collection string, data map[string]interface{}) (*PBRecord, error) {
+	out, err := c.do(token, http.MethodPost, pbRecordsPath(collection), nil, data)
 	if err != nil {
 		return nil, err
 	}
 	var rec PBRecord
-	json.Unmarshal(out, &rec)
-	rec.Data = data
+	if err := json.Unmarshal(out, &rec); err != nil {
+		return nil, err
+	}
 	return &rec, nil
 }
 
-func (c *pbClient) updateRecord(collection, id string, data map[string]interface{}) (*PBRecord, error) {
-	out, err := c.do("PATCH", "/api/collections/"+collection+"/records/"+id, nil, data)
+func (c *pbClient) updateRecord(token, collection, id string, data map[string]interface{}) (*PBRecord, error) {
+	out, err := c.do(token, http.MethodPatch, pbRecordsPath(collection)+"/"+url.PathEscape(id), nil, data)
 	if err != nil {
 		return nil, err
 	}
 	var rec PBRecord
-	json.Unmarshal(out, &rec)
-	rec.Data = data
+	if err := json.Unmarshal(out, &rec); err != nil {
+		return nil, err
+	}
 	return &rec, nil
 }
 
-func (c *pbClient) deleteRecord(collection, id string) error {
-	_, err := c.do("DELETE", "/api/collections/"+collection+"/records/"+id, nil, nil)
+func (c *pbClient) deleteRecord(token, collection, id string) error {
+	_, err := c.do(token, http.MethodDelete, pbRecordsPath(collection)+"/"+url.PathEscape(id), nil, nil)
 	return err
 }
 
 var pb = newPBClient()
-
-func pbAdminRequired(next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		_, err := r.Cookie("pb_admin_session")
-		if err != nil {
-			http.Redirect(w, r, "/admin/login", http.StatusFound)
-			return
-		}
-		next(w, r)
-	}
-}
