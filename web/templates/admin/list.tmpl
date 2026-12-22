@@ -5,6 +5,7 @@
 </div>
 <div class="table-wrap">
 <table>
+<colgroup><col style="width:5%">{{range .Collection.Fields}}<col style="width:{{if eq .Name "title"}}12%{{else if or (eq .Name "description") (eq .Name "excerpt") (eq .Name "content") (eq .Name "value")}}12%{{else if eq .Name "slug"}}10%{{else if eq .Name "tech_stack"}}11%{{else if eq .Name "url"}}9%{{else if eq .Type "datetime"}}9%{{else if eq .Name "category"}}8%{{else if or (eq .Name "image") (eq .Name "featured_image") (eq .Name "client_avatar")}}6%{{else if eq .Type "bool"}}6%{{else if eq .Type "number"}}6%{{else}}9%{{end}}">{{end}}<col style="width:11%"></colgroup>
 <thead>
 <tr>
 <th>ID</th>
@@ -18,11 +19,11 @@
 <tr>
 <td class="cell-id" title="{{.ID}}">{{substr .ID 0 8}}&hellip;</td>
 {{range $f := $.Collection.Fields}}{{$val := index $row.Values $f.Name}}
-<td>
+<td class="col-{{$f.Name}}">
 {{if eq $f.Type "bool"}}
   {{if eq $val "true"}}<span class="badge badge-yes">Ya</span>{{else}}<span class="badge badge-no">Tidak</span>{{end}}
 {{else if or (eq $f.Name "image") (eq $f.Name "featured_image") (eq $f.Name "client_avatar")}}
-  {{if and $val (ne $val "<nil>")}}<img class="thumb" src="{{$val}}" alt="" loading="lazy">{{else}}<span class="thumb-empty">Tanpa gambar</span>{{end}}
+  {{if and $val (or (eq (substr $val 0 4) "http") (eq (substr $val 0 1) "/"))}}<img class="thumb" src="{{$val}}" alt="" loading="lazy">{{else}}<span class="thumb-empty">Tanpa gambar</span>{{end}}
 {{else if eq $f.Type "url"}}
   {{if and $val (ne $val "<nil>")}}<a class="cell-url" href="{{$val}}" target="_blank" rel="noopener noreferrer" title="{{$val}}">{{$val}}</a>{{else}}<span class="cell-empty">&mdash;</span>{{end}}
 {{else if eq $f.Type "textarea"}}
