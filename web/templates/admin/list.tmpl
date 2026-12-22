@@ -5,7 +5,7 @@
 </div>
 <div class="table-wrap">
 <table>
-<colgroup><col style="width:5%">{{range .Collection.Fields}}<col style="width:{{if eq .Name "title"}}12%{{else if or (eq .Name "description") (eq .Name "excerpt") (eq .Name "content") (eq .Name "value")}}14%{{else if eq .Name "slug"}}11%{{else if eq .Name "tech_stack"}}11%{{else if eq .Name "url"}}9%{{else if eq .Type "datetime"}}9%{{else if eq .Name "category"}}8%{{else if or (eq .Name "image") (eq .Name "featured_image") (eq .Name "client_avatar")}}6%{{else if eq .Type "bool"}}6%{{else if eq .Type "number"}}6%{{else}}9%{{end}}">{{end}}<col style="width:11%"></colgroup>
+<colgroup><col style="width:5%">{{range .Collection.Fields}}<col style="width:{{if eq .Name "title"}}12%{{else if or (eq .Name "description") (eq .Name "excerpt") (eq .Name "content") (eq .Name "value")}}12%{{else if eq .Name "slug"}}10%{{else if eq .Name "tech_stack"}}11%{{else if eq .Name "url"}}9%{{else if eq .Type "datetime"}}9%{{else if eq .Name "category"}}8%{{else if or (eq .Name "image") (eq .Name "featured_image") (eq .Name "client_avatar")}}6%{{else if eq .Type "bool"}}6%{{else if eq .Type "number"}}6%{{else}}9%{{end}}">{{end}}<col style="width:11%"></colgroup>
 <thead>
 <tr>
 <th>ID</th>
