@@ -47,9 +47,13 @@ type pbAuthResult struct {
 // own API token. Admin API calls use this per-session token instead of a
 // shared service credential from the environment.
 func (c *pbClient) authWithPassword(email, password string) (*pbAuthResult, error) {
+	return c.authWithPasswordCollection("_superusers", email, password)
+}
+
+func (c *pbClient) authWithPasswordCollection(collection, email, password string) (*pbAuthResult, error) {
 	body := map[string]string{"identity": email, "password": password}
 	buf, _ := json.Marshal(body)
-	req, err := http.NewRequest(http.MethodPost, c.baseURL+"/api/collections/_superusers/auth-with-password", bytes.NewReader(buf))
+	req, err := http.NewRequest(http.MethodPost, c.baseURL+"/api/collections/"+url.PathEscape(collection)+"/auth-with-password", bytes.NewReader(buf))
 	if err != nil {
 		return nil, err
 	}

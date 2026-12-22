@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="form-card">
+<h1>Hapus API Key</h1>
+<p>Kamu akan menghapus API key agent <strong>{{.Key.Name}}</strong> (<code>kw_agent_{{.Key.Prefix}}_…</code>). Agent itu langsung kehilangan akses.</p>
+<form method="post" action="/admin/api_keys/{{.Key.ID}}/delete" style="margin-top:1.25rem;">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<div class="form-group">
+<label for="current-password">Password kamu saat ini</label>
+<input id="current-password" type="password" name="current_password" autocomplete="current-password" required>
+<div class="field-hint">Wajib untuk konfirmasi penghapusan. Login sebagai {{.CurrentUser}}.</div>
+</div>
+<div class="form-actions">
+<button type="submit" class="btn btn-danger">Ya, Hapus API Key</button>
+<a href="/admin/api_keys" class="btn btn-ghost">Batal</a>
+</div>
+</form>
+</div>
+{{end}}

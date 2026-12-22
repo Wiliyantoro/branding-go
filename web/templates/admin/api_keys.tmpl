@@ -1,0 +1,54 @@
+{{define "content"}}
+<div class="page-head">
+<h1>API Keys</h1>
+<div class="actions">
+<a href="/admin/api_keys/docs" class="btn btn-ghost btn-sm">Dokumentasi API</a>
+<a href="/admin/api_keys/new" class="btn btn-sm">+ Buat API Key</a>
+</div>
+</div>
+<div class="notice-warning">
+<strong>API key untuk agent:</strong> buat satu key per agent, beri scope seminimal mungkin, dan revoke key yang bocor atau tidak dipakai. Key lengkap hanya ditampilkan sekali saat dibuat.
+</div>
+<div class="table-wrap">
+<table>
+<colgroup><col style="width:22%"><col style="width:28%"><col style="width:16%"><col style="width:16%"><col style="width:18%"></colgroup>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Scope</th>
+<th>Status</th>
+<th>Terakhir dipakai</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody>
+{{if not .Rows}}<tr><td colspan="5" class="empty">Belum ada API key. Buat key pertama untuk agent penulis artikel.</td></tr>{{end}}
+{{range .Rows}}
+<tr>
+<td>
+<strong>{{.Name}}</strong>
+<div class="cell-id">kw_agent_{{.Prefix}}_…</div>
+<div class="muted">Dibuat {{.Created}}{{if .CreatedBy}} oleh {{.CreatedBy}}{{end}}</div>
+</td>
+<td>
+{{range .Scopes}}<span class="badge badge-no">{{.}}</span> {{end}}
+</td>
+<td>
+{{if .Revoked}}<span class="badge badge-no">Revoked</span>
+{{else}}<span class="badge badge-yes">Aktif</span>{{end}}
+{{if .ExpiresAt}}<div class="muted">Kedaluwarsa {{.ExpiresAt}}</div>{{else}}<div class="muted">Tanpa kedaluwarsa</div>{{end}}
+</td>
+<td>{{if .LastUsedAt}}{{.LastUsedAt}}{{else}}<span class="cell-empty">Belum pernah</span>{{end}}</td>
+<td>
+<div class="actions">
+<a href="/admin/api_keys/{{.ID}}/edit" class="btn btn-ghost btn-sm">Edit</a>
+<a href="/admin/api_keys/{{.ID}}/delete" class="btn btn-danger btn-sm">Hapus</a>
+</div>
+</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+<p class="muted" style="margin-top:1rem;">{{.Total}} API key agent.</p>
+{{end}}
